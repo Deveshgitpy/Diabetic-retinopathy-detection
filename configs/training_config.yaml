@@ -1,0 +1,160 @@
+# =============================================================================
+# training_config.yaml — Master configuration for DR detection training
+# =============================================================================
+# Override any value from CLI: python training/train.py data.data_dir=/my/data
+# Uses OmegaConf / argparse for config merging.
+# =============================================================================
+
+# ── Experiment ───────────────────────────────────────────────────────────────
+experiment:
+  name: "dr_detection_efficientnet_b4"
+  description: "Diabetic Retinopathy grading with EfficientNet-B4 transfer learning"
+  seed: 42
+  output_dir: "outputs/"
+  checkpoint_dir: "outputs/checkpoints/"
+  log_dir: "outputs/logs/"
+  use_wandb: false
+  wandb_project: "diabetic-retinopathy-detection"
+  wandb_entity: null                 # Set to your W&B username
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+data:
+  data_dir: "data/aptos2019"
+  train_csv: "data/aptos2019/train.csv"
+  test_csv: "data/aptos2019/test.csv"
+  image_col: "id_code"
+  label_col: "diagnosis"
+  image_dir: "data/aptos2019/train_images"
+  test_image_dir: "data/aptos2019/test_images"
+  num_classes: 5
+  val_split: 0.2                     # Fraction of training data for validation
+  num_workers: 4                     # DataLoader workers (set to 0 on Windows)
+  pin_memory: true
+
+# ── Preprocessing ────────────────────────────────────────────────────────────
+preprocessing:
+  image_size: 380                    # EfficientNet-B4 native size
+  apply_clahe: true
+  clahe_clip_limit: 2.0
+  clahe_tile_grid_size: [8, 8]
+  apply_ben_graham: true             # Ben Graham fundus enhancement
+  ben_graham_sigma: 10
+  circular_crop: true
+  normalize_mean: [0.485, 0.456, 0.406]   # ImageNet statistics
+  normalize_std: [0.229, 0.224, 0.225]
+
+# ── Augmentation ─────────────────────────────────────────────────────────────
+augmentation:
+  # Training augmentations
+  train:
+    random_rotation: 360             # Full rotation for fundus images
+    horizontal_flip: true
+    vertical_flip: true
+    brightness_limit: 0.2
+    contrast_limit: 0.2
+    gaussian_noise: true
+    gaussian_noise_var: [10.0, 50.0]
+    random_zoom: true
+    zoom_limit: 0.1
+    elastic_transform: false         # Disable — can distort vascular patterns
+    grid_distortion: false
+    coarse_dropout: true
+    dropout_max_holes: 8
+    dropout_max_height: 20
+    dropout_max_width: 20
+  # Validation / Test augmentations (only resize + normalize)
+  val:
+    horizontal_flip: false
+    vertical_flip: false
+
+# ── TTA (Test-Time Augmentation) ─────────────────────────────────────────────
+tta:
+  enabled: true
+  n_augmentations: 5
+  horizontal_flip: true
+  rotations: [-15, -10, 0, 10, 15]  # degrees
+  brightness_factors: [0.9, 1.0, 1.1]
+
+# ── Model ────────────────────────────────────────────────────────────────────
+model:
+  architecture: "efficientnet_b4"    # Options: efficientnet_b4, resnet50, densenet121
+  pretrained: true
+  pretrained_weights: "imagenet"
+  num_classes: 5
+  dropout_backbone: 0.4
+  dropout_head: 0.3
+  hidden_dim: 512
+  freeze_backbone_epochs: 5          # Epochs to freeze backbone during warm-up
+
+# ── Ensemble ─────────────────────────────────────────────────────────────────
+ensemble:
+  enabled: true
+  models:
+    - name: "efficientnet_b4"
+      weight: 0.5
+      checkpoint: "outputs/checkpoints/best_efficientnet.pth"
+    - name: "resnet50"
+      weight: 0.25
+      checkpoint: "outputs/checkpoints/best_resnet50.pth"
+    - name: "densenet121"
+      weight: 0.25
+      checkpoint: "outputs/checkpoints/best_densenet121.pth"
+  voting: "soft"                     # Options: soft, hard
+
+# ── Training ─────────────────────────────────────────────────────────────────
+training:
+  batch_size: 32
+  epochs: 50
+  accumulation_steps: 1              # Gradient accumulation (set >1 for small GPU)
+  mixed_precision: true              # AMP FP16 — requires CUDA
+  clip_grad_norm: 1.0
+
+# ── Optimiser ────────────────────────────────────────────────────────────────
+optimizer:
+  name: "adam"                       # Options: adam, adamw, sgd
+  lr: 1.0e-4
+  backbone_lr: 1.0e-5               # Separate lower LR for backbone
+  weight_decay: 1.0e-4
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+
+# ── LR Scheduler ─────────────────────────────────────────────────────────────
+scheduler:
+  name: "cosine_warm_restarts"       # Options: cosine_warm_restarts, step, plateau
+  T_0: 10                            # CosineAnnealingWarmRestarts: first cycle length
+  T_mult: 2
+  eta_min: 1.0e-6
+  warmup_epochs: 2
+  # For ReduceLROnPlateau (used as fallback):
+  plateau_patience: 5
+  plateau_factor: 0.5
+  plateau_min_lr: 1.0e-7
+
+# ── Loss ─────────────────────────────────────────────────────────────────────
+loss:
+  name: "weighted_cross_entropy"     # Options: weighted_cross_entropy, label_smoothing, focal
+  label_smoothing: 0.1
+  focal_gamma: 2.0
+  focal_alpha: null                  # null = compute from class distribution
+  # Class weights: computed automatically from training labels if null
+  class_weights: null
+
+# ── Early Stopping ────────────────────────────────────────────────────────────
+early_stopping:
+  enabled: true
+  patience: 7
+  monitor: "val_qwk"
+  mode: "max"                        # Maximise QWK
+  min_delta: 0.001
+
+# ── Evaluation ───────────────────────────────────────────────────────────────
+evaluation:
+  primary_metric: "qwk"
+  metrics: ["accuracy", "f1_macro", "f1_weighted", "qwk", "auc_ovr"]
+  confusion_matrix: true
+
+# ── Hardware ─────────────────────────────────────────────────────────────────
+hardware:
+  device: "auto"                     # auto | cuda | mps | cpu
+  gpu_ids: [0]                       # Multi-GPU: [0, 1]
+  benchmark: true                    # torch.backends.cudnn.benchmark
