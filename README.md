@@ -12,7 +12,7 @@
 
 ---
 
-## 📋 Table of Contents
+##  Table of Contents
 - [Clinical Background](#clinical-background)
 - [Dataset](#dataset)
 - [Model Architecture](#model-architecture)
@@ -30,7 +30,7 @@
 
 ---
 
-## 🏥 Clinical Background
+## Clinical Background
 
 **Diabetic retinopathy (DR)** is a microvascular complication of diabetes mellitus and the leading cause of preventable blindness in working-age adults globally. The International Diabetes Federation estimates that over **537 million adults** live with diabetes worldwide, with DR affecting approximately one-third of diabetic patients. If left undetected, DR progresses silently — by the time patients experience visual symptoms, irreversible damage has often already occurred.
 
