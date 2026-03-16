@@ -1,4 +1,4 @@
-# 🩺 Diabetic Retinopathy Detection via Transfer Learning on Fundus Images
+#  Diabetic Retinopathy Detection via Transfer Learning on Fundus Images
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.9%2B-blue?style=flat-square&logo=python" />
@@ -53,7 +53,7 @@
 
 ---
 
-## 📂 Dataset
+##  Dataset
 
 ### APTOS 2019 Blindness Detection (Kaggle)
 
@@ -81,7 +81,7 @@ See [`data/dataset_instructions.md`](data/dataset_instructions.md) for download 
 
 ---
 
-## 🧠 Model Architecture
+##  Model Architecture
 
 ### Primary Model: EfficientNet-B4
 
@@ -125,7 +125,7 @@ Softmax → DR Grade Prediction
 
 ---
 
-## 🎯 Ensemble Strategy
+##  Ensemble Strategy
 
 The ensemble combines soft probability outputs from three independently trained models:
 
@@ -149,7 +149,7 @@ Default weights: `w_eff=0.5, w_res=0.25, w_den=0.25` (tunable via validation set
 
 ---
 
-## 🔬 Preprocessing Pipeline
+##  Preprocessing Pipeline
 
 Fundus photographs require domain-specific preprocessing to remove artifacts and enhance pathological features:
 
@@ -176,7 +176,7 @@ Raw Fundus Image
 
 ---
 
-## ⚙️ Training Methodology
+##  Training Methodology
 
 ### Hyperparameters (see `configs/training_config.yaml`)
 
@@ -202,7 +202,7 @@ Raw Fundus Image
 
 ---
 
-## 📊 Evaluation Metrics
+##  Evaluation Metrics
 
 The **Quadratic Weighted Kappa (QWK)** is the primary metric, as it is the official Kaggle competition metric and accounts for ordinal class relationships in DR grading.
 
@@ -216,7 +216,7 @@ Secondary metrics: Accuracy, Precision, Recall, F1-score (macro/weighted), ROC-A
 
 ---
 
-## 🔍 Grad-CAM Explainability
+##  Grad-CAM Explainability
 
 Gradient-weighted Class Activation Mapping (Grad-CAM) provides visual explanations of model decisions by highlighting regions that most influenced the prediction.
 
@@ -239,7 +239,7 @@ overlay = gradcam.overlay_heatmap(original_image, heatmap)
 
 ---
 
-## 🌐 API Deployment
+##  API Deployment
 
 ### Flask REST API
 
@@ -280,7 +280,7 @@ curl -X POST http://localhost:5000/predict \
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### 1. Clone & Install
 
@@ -337,7 +337,7 @@ python inference/predict.py \
 
 ---
 
-## 📈 Results
+##  Results
 
 | Model | QWK (val) | Accuracy | F1 (macro) |
 |-------|-----------|----------|------------|
@@ -350,7 +350,7 @@ python inference/predict.py \
 
 ---
 
-## 🗂️ Repository Structure
+##  Repository Structure
 
 ```
 diabetic-retinopathy-detection/
@@ -399,7 +399,7 @@ diabetic-retinopathy-detection/
 
 ---
 
-## 📖 Citation
+##  Citation
 
 If you use this repository in your research, please cite:
 
@@ -422,7 +422,7 @@ If you use this repository in your research, please cite:
 
 ---
 
-## 🔮 Future Improvements
+##  Future Improvements
 
 1. **Self-supervised pretraining** on large unlabelled fundus datasets (SimCLR / MoCo) before fine-tuning.
 2. **Vision Transformer (ViT-L/16)** backbone for global feature modelling.
@@ -435,8 +435,8 @@ If you use this repository in your research, please cite:
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
-> ⚠️ **Medical Disclaimer:** This software is intended for research purposes only. It is not approved for clinical use and should not be used as a substitute for professional medical diagnosis.
+>  **Medical Disclaimer:** This software is intended for research purposes only. It is not approved for clinical use and should not be used as a substitute for professional medical diagnosis.
